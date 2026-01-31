@@ -9,7 +9,7 @@ import {
   sendEmailVerification,
   onAuthStateChanged,
 } from 'firebase/auth';
-import { auth, googleProvider } from '@/lib/firebase';
+import { auth, googleProvider, isFirebaseConfigured } from '@/lib/firebase';
 import {
   createUserProfile,
   getUserProfile,
@@ -21,6 +21,7 @@ interface AuthContextType {
   user: UserProfile | null;
   firebaseUser: User | null;
   loading: boolean;
+  isConfigured: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (data: SignupData) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
@@ -45,6 +46,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // If Firebase is not configured, stop loading immediately
+    if (!isFirebaseConfigured || !auth) {
+      setLoading(false);
+      return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setFirebaseUser(firebaseUser);
 
@@ -92,6 +99,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (email: string, password: string): Promise<void> => {
+    if (!auth) {
+      throw new Error('Firebase is not configured');
+    }
     try {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (error: any) {
@@ -101,6 +111,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signup = async (data: SignupData): Promise<void> => {
+    if (!auth) {
+      throw new Error('Firebase is not configured');
+    }
     try {
       // Create Firebase auth user
       const userCredential = await createUserWithEmailAndPassword(
@@ -126,6 +139,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const loginWithGoogle = async (): Promise<void> => {
+    if (!auth || !googleProvider) {
+      throw new Error('Firebase is not configured');
+    }
     try {
       const result = await signInWithPopup(auth, googleProvider);
 
@@ -150,6 +166,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async (): Promise<void> => {
+    if (!auth) {
+      throw new Error('Firebase is not configured');
+    }
     try {
       await signOut(auth);
     } catch (error: any) {
@@ -159,6 +178,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const resetPassword = async (email: string): Promise<void> => {
+    if (!auth) {
+      throw new Error('Firebase is not configured');
+    }
     try {
       await sendPasswordResetEmail(auth, email);
     } catch (error: any) {
@@ -184,6 +206,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     user,
     firebaseUser,
     loading,
+    isConfigured: isFirebaseConfigured,
     login,
     signup,
     loginWithGoogle,

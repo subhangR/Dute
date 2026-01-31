@@ -29,6 +29,9 @@ export const createUserProfile = async (
     firmName?: string;
   }
 ): Promise<void> => {
+  if (!db) {
+    throw new Error('Firebase is not configured');
+  }
   try {
     await setDoc(doc(db, 'users', userId), {
       ...data,
@@ -44,6 +47,9 @@ export const createUserProfile = async (
 };
 
 export const getUserProfile = async (userId: string): Promise<UserProfile | null> => {
+  if (!db) {
+    throw new Error('Firebase is not configured');
+  }
   try {
     const userDoc = await getDoc(doc(db, 'users', userId));
     if (userDoc.exists()) {
@@ -60,6 +66,9 @@ export const updateUserProfile = async (
   userId: string,
   data: Partial<UserProfile>
 ): Promise<void> => {
+  if (!db) {
+    throw new Error('Firebase is not configured');
+  }
   try {
     await updateDoc(doc(db, 'users', userId), {
       ...data,
@@ -75,6 +84,9 @@ export const updateEmailVerificationStatus = async (
   userId: string,
   verified: boolean
 ): Promise<void> => {
+  if (!db) {
+    throw new Error('Firebase is not configured');
+  }
   try {
     await updateDoc(doc(db, 'users', userId), {
       emailVerified: verified,
